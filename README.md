@@ -36,27 +36,7 @@ npm run preview   # serves the built bundle at http://127.0.0.1:4173/
 
 `dist/` is a plain folder of HTML/CSS/JS — it can be dropped on any static host.
 `vite.config.ts` uses a relative `base`, so the same build works at a domain root or
-under a sub-path such as `username.github.io/pidf_simulator/`.
-
-## Let other people use it
-
-Because the app is fully static, hosting it is just publishing `dist/`.
-
-### GitHub Pages (workflow included)
-
-`.github/workflows/deploy.yml` builds the app and publishes it on every push to `main`.
-One-time setup:
-
-1. Push the repository to GitHub.
-2. On GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Push to `main` (or run the workflow manually from the **Actions** tab).
-4. The app goes live at `https://<your-user>.github.io/pidf_simulator/`.
-
-GitHub Pages on a private repository requires a paid GitHub plan; on a public
-repository it is free. After the first successful run the URL is shown on the
-workflow run and under **Settings → Pages**.
-
-### Other hosts
+under a sub-path such as `username.github.io/pidf_simulator/`.### Other hosts
 
 Any static host works with the same settings — build command `npm run build`,
 publish directory `dist`, no environment variables:
