@@ -75,9 +75,11 @@ select:focus-visible {
 
 .app {
   height: 100vh;
+  height: 100dvh;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 52px minmax(0, 1fr) clamp(312px, 38vh, 372px);
+  /* Header may wrap at large zoom levels, so its row is content-sized. */
+  grid-template-rows: auto minmax(0, 1fr) clamp(248px, 33vh, 360px);
   background: var(--bg);
   overflow: hidden;
 }
@@ -96,8 +98,10 @@ select:focus-visible {
 .header {
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 0 16px;
+  flex-wrap: wrap;
+  gap: 6px 13px;
+  min-height: 52px;
+  padding: 5px 16px;
   background: var(--panel);
   border-bottom: 1px solid var(--border);
   min-width: 0;
@@ -1886,11 +1890,47 @@ select:focus-visible {
   }
 }
 
+/* Medium widths / high zoom: split the readout and metric strips into
+   balanced two-row grids instead of squeezing eight cells into one line. */
+@media (min-width: 881px) and (max-width: 1120px) {
+  .readout-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .readout {
+    border-left: 1px solid var(--border);
+  }
+
+  .readout:nth-child(3n + 1) {
+    border-left: 0;
+  }
+
+  .readout:nth-child(n + 4) {
+    border-top: 1px solid var(--border);
+  }
+
+  .metrics-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .metric {
+    border-left: 1px solid var(--border);
+  }
+
+  .metric:nth-child(4n + 1) {
+    border-left: 0;
+  }
+
+  .metric:nth-child(n + 5) {
+    border-top: 1px solid var(--border);
+  }
+}
+
 @media (max-width: 880px) {
   .app {
     height: auto;
     min-height: 100vh;
-    grid-template-rows: auto auto 420px;
+    grid-template-rows: auto auto auto;
     overflow: visible;
   }
 
@@ -1919,15 +1959,18 @@ select:focus-visible {
   }
 
   .tab-body {
-    max-height: 470px;
+    max-height: 380px;
   }
 
   .bench {
     min-height: 540px;
   }
 
+  /* A fixed band keeps the schematic from growing with its aspect ratio and
+     pushing the rest of the page far down on small or zoomed viewports. */
   .viz-stage {
-    min-height: 250px;
+    flex: none;
+    height: clamp(230px, 34vh, 360px);
   }
 
   .readout-strip {
@@ -1974,7 +2017,7 @@ select:focus-visible {
   }
 
   .chart-panel {
-    height: 420px;
+    height: clamp(320px, 46vh, 420px);
   }
 
   .chart-readout {
@@ -2017,6 +2060,85 @@ select:focus-visible {
   }
 
   .chart-tools .segmented {
+    display: none;
+  }
+}
+
+/* Short viewports (small laptop screens, browser zoom, short windows):      */
+/* trim vertical chrome so the bench and chart keep usable height.          */
+@media (min-width: 881px) and (max-height: 700px) {
+  .app {
+    grid-template-rows: auto minmax(280px, 1fr) clamp(210px, 30vh, 300px);
+  }
+
+  .viz-head {
+    padding: 7px 14px 6px;
+  }
+
+  .viz-title p {
+    display: none;
+  }
+
+  .readout.is-primary .readout-value {
+    font-size: 17px;
+  }
+
+  .readout {
+    padding-top: 5px;
+    padding-bottom: 6px;
+  }
+
+  .target-bar {
+    min-height: 48px;
+    padding-top: 4px;
+    padding-bottom: 5px;
+  }
+
+  .metric {
+    padding-top: 5px;
+    padding-bottom: 6px;
+  }
+
+  .chart-head {
+    height: 30px;
+  }
+
+  .chart-chips {
+    height: 26px;
+  }
+
+  .chart-plots {
+    padding-top: 3px;
+    padding-bottom: 4px;
+  }
+}
+
+/* Genuinely tiny heights: let the page scroll rather than clip content. */
+@media (min-width: 881px) and (max-height: 560px) {
+  .app {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+    grid-template-rows: auto minmax(300px, auto) 250px;
+  }
+
+  .workspace {
+    min-height: 300px;
+  }
+
+  .viz-stage {
+    max-height: 300px;
+  }
+}
+
+/* Narrow chart panel: keep the header from overflowing its row. */
+@media (max-width: 1000px) {
+  .chart-head {
+    gap: 8px;
+    padding: 0 8px 0 10px;
+  }
+
+  .chart-sub {
     display: none;
   }
 }

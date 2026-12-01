@@ -567,13 +567,15 @@ export function ChartPanel({
     const style = getComputedStyle(host);
     const paddingX =
       parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
-    const total = Math.max(200, host.clientHeight - 11);
+    const total = Math.max(160, host.clientHeight - 11);
     const gap = 6;
     const avail = total - gap;
-    const topH = Math.max(96, Math.round(avail * 0.62));
-    const bottomH = Math.max(76, avail - topH);
+    // Minimums stay small so a short or zoomed-in viewport can shrink the
+    // plot instead of having its canvas clipped by the panel.
+    const topH = Math.max(70, Math.round(avail * 0.62));
+    const bottomH = Math.max(50, avail - topH);
     return {
-      width: Math.max(320, host.clientWidth - paddingX),
+      width: Math.max(180, host.clientWidth - paddingX),
       topH,
       bottomH,
     };
@@ -621,19 +623,26 @@ export function ChartPanel({
     bottomChart.current = bottom;
     geomRef.current = null;
 
-    const ro = new ResizeObserver(() => {
+    // Browser zoom (and window resizes while the tab was not painting) can
+    // leave the plots at their old width, so listen to both the container and
+    // the window and re-apply the size idempotently.
+    const applySize = () => {
       const next = layout(host);
       top.setSize({ width: next.width, height: next.topH });
       bottom.setSize({ width: next.width, height: next.bottomH });
       remeasure();
       draw();
-    });
+    };
+
+    const ro = new ResizeObserver(applySize);
     ro.observe(host);
+    window.addEventListener("resize", applySize);
     remeasure();
     setEpoch((value) => value + 1);
 
     return () => {
       ro.disconnect();
+      window.removeEventListener("resize", applySize);
       top.destroy();
       bottom.destroy();
       topChart.current = null;
